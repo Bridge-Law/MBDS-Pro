@@ -1,0 +1,247 @@
+{
+  "title": "Case Expenses",
+  "description": "Track all case-related expenses with Excel categories: Costs, Litigation, and Other Expenses",
+  "sections": [
+    {
+      "id": "costs",
+      "title": "Costs",
+      "description": "General case costs (divided among clients if multiple)",
+      "type": "table",
+      "fields": [
+        {
+          "name": "expense_date",
+          "label": "Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "payee",
+          "label": "To",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "description",
+          "label": "Notes (for)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "billed_amount",
+          "label": "Billed Amount",
+          "type": "currency",
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "payment_type",
+          "label": "Payment Type",
+          "type": "select",
+          "required": false,
+          "options": ["Cash", "Check", "Credit Card", "Wire Transfer", "Other"]
+        },
+        {
+          "name": "paid_amount",
+          "label": "Paid Amount",
+          "type": "currency",
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "paid_date",
+          "label": "Paid Date",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "display": {
+        "show_add_button": true,
+        "show_delete_button": true,
+        "show_totals": true
+      }
+    },
+    {
+      "id": "litigation",
+      "title": "Litigation",
+      "description": "Litigation-specific expenses (divided among clients if multiple)",
+      "type": "table",
+      "fields": [
+        {
+          "name": "expense_date",
+          "label": "Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "payee",
+          "label": "To",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "description",
+          "label": "Notes (for)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "billed_amount",
+          "label": "Billed Amount",
+          "type": "currency",
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "payment_type",
+          "label": "Payment Type",
+          "type": "select",
+          "required": false,
+          "options": ["Cash", "Check", "Credit Card", "Wire Transfer", "Other"]
+        },
+        {
+          "name": "paid_amount",
+          "label": "Paid Amount",
+          "type": "currency",
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "paid_date",
+          "label": "Paid Date",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "display": {
+        "show_add_button": true,
+        "show_delete_button": true,
+        "show_totals": true
+      }
+    },
+    {
+      "id": "other_expenses",
+      "title": "Other Expenses",
+      "description": "Other expenses (NOT divided among clients)",
+      "type": "table",
+      "fields": [
+        {
+          "name": "expense_date",
+          "label": "Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "payee",
+          "label": "To",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "description",
+          "label": "Notes (for)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "billed_amount",
+          "label": "Billed Amount",
+          "type": "currency",
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "payment_type",
+          "label": "Payment Type",
+          "type": "select",
+          "required": false,
+          "options": ["Cash", "Check", "Credit Card", "Wire Transfer", "Other"]
+        },
+        {
+          "name": "paid_amount",
+          "label": "Paid Amount",
+          "type": "currency",
+          "required": false,
+          "min": 0
+        },
+        {
+          "name": "paid_date",
+          "label": "Paid Date",
+          "type": "date",
+          "required": false
+        }
+      ],
+      "display": {
+        "show_add_button": true,
+        "show_delete_button": true,
+        "show_totals": true
+      }
+    },
+    {
+      "id": "medical_records",
+      "title": "Medical Records Cost Calculator",
+      "description": "Calculate medical records cost based on Excel formula",
+      "fields": [
+        {
+          "name": "number_of_pages",
+          "label": "Number of Pages",
+          "type": "number",
+          "required": false,
+          "min": 0,
+          "default": 0,
+          "help_text": "Base fee: $28 + First 30 pages: $1.24/page + Additional pages: $0.94/page"
+        },
+        {
+          "name": "calculated_mr_cost",
+          "label": "Calculated MR Cost",
+          "type": "currency",
+          "readonly": true,
+          "calculated": true
+        }
+      ]
+    },
+    {
+      "id": "client_sharing",
+      "title": "Client Cost Sharing",
+      "fields": [
+        {
+          "name": "number_of_clients",
+          "label": "Number of Clients",
+          "type": "number",
+          "required": true,
+          "min": 1,
+          "default": 1,
+          "help_text": "Costs and Litigation expenses will be divided by this number"
+        }
+      ]
+    }
+  ],
+  "calculations": {
+    "total_costs": {
+      "formula": "SUM(costs.billed_amount) / number_of_clients",
+      "label": "Total Costs (per client)"
+    },
+    "total_litigation": {
+      "formula": "SUM(litigation.billed_amount) / number_of_clients",
+      "label": "Total Litigation (per client)"
+    },
+    "total_other_expenses": {
+      "formula": "SUM(other_expenses.billed_amount)",
+      "label": "Total Other Expenses (not divided)"
+    },
+    "total_cost_amount": {
+      "formula": "total_costs + total_litigation",
+      "label": "Total Cost Amount (for settlement)",
+      "description": "Excel AC7: Used in Mahler!Q20, Hamm!Q21, DS!T18"
+    },
+    "total_paid_expenses": {
+      "formula": "SUM(costs.paid_amount) + SUM(litigation.paid_amount) + SUM(other_expenses.paid_amount)",
+      "label": "Total Paid Expenses",
+      "description": "Excel AC10"
+    },
+    "mr_cost": {
+      "formula": "28 + IF(number_of_pages <= 30, number_of_pages * 1.24, 30 * 1.24 + (number_of_pages - 30) * 0.94)",
+      "label": "Medical Records Cost",
+      "description": "Excel AC20: Base $28 + First 30 pages @ $1.24 + Additional @ $0.94"
+    }
+  }
+}

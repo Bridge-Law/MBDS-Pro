@@ -1,0 +1,384 @@
+/**
+ * Modern Table Design - Striped Rows with Blue Header
+ * For Case Expenses and similar data tables
+ */
+
+/* ====================================
+   Section Container
+   ==================================== */
+.expenses-section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+/* ====================================
+   Section Header
+   ==================================== */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.section-subtitle {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ====================================
+   Table Container
+   ==================================== */
+.table-container {
+    margin-bottom: 20px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+/* ====================================
+   Table Base Styles
+   ==================================== */
+.expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin-bottom: 0 !important;
+}
+
+/* ====================================
+   Table Header (Blue Gradient)
+   ==================================== */
+.expenses-table thead {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.expenses-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 14px 12px;
+    border: none !important;
+    white-space: nowrap;
+}
+
+/* ====================================
+   Table Body (Striped Rows)
+   ==================================== */
+.expenses-table tbody tr:nth-child(odd) {
+    background: white;
+}
+
+.expenses-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.expenses-table tbody tr:hover {
+    background: #eff6ff !important;
+}
+
+.expenses-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-left: none !important;
+    border-right: none !important;
+    vertical-align: middle;
+}
+
+.expenses-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+/* ====================================
+   Form Inputs (Inside Table)
+   ==================================== */
+.expenses-table .table-input,
+.expenses-table .table-select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1e293b;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.expenses-table .table-input:focus,
+.expenses-table .table-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.expenses-table .table-input::placeholder {
+    color: #94a3b8;
+}
+
+/* ====================================
+   Currency Input
+   ==================================== */
+.currency-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.currency-symbol {
+    position: absolute;
+    left: 12px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.currency-input {
+    padding-left: 28px !important;
+}
+
+/* ====================================
+   Checkbox
+   ==================================== */
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.table-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+
+/* ====================================
+   Action Buttons
+   ==================================== */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    background: white;
+    color: #64748b;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1;
+}
+
+.btn-action:hover {
+    transform: translateY(-1px);
+}
+
+.btn-save {
+    color: #3b82f6;
+    border-color: #bfdbfe;
+}
+
+.btn-save:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.btn-delete {
+    color: #ef4444;
+    border-color: #fecaca;
+}
+
+.btn-delete:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+}
+
+/* ====================================
+   Add Row Button
+   ==================================== */
+.btn-add-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: white;
+    color: #3b82f6;
+    border: 1px solid #3b82f6;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.btn-add-row:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.btn-add-row .btn-icon {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Override existing btn-outline-primary for add button */
+.table-form .btn-outline-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: white !important;
+    color: #3b82f6 !important;
+    border: 1px solid #3b82f6 !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+.table-form .btn-outline-primary:hover {
+    background: #eff6ff !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* ====================================
+   Column Widths - Case Expenses (7 columns)
+   ==================================== */
+.expenses-table.case-expenses th:nth-child(1),
+.expenses-table.case-expenses td:nth-child(1) {
+    width: 150px;
+}
+
+.expenses-table.case-expenses th:nth-child(2),
+.expenses-table.case-expenses td:nth-child(2) {
+    width: 180px;
+}
+
+.expenses-table.case-expenses th:nth-child(3),
+.expenses-table.case-expenses td:nth-child(3) {
+    min-width: 250px;
+}
+
+.expenses-table.case-expenses th:nth-child(4),
+.expenses-table.case-expenses td:nth-child(4) {
+    width: 180px;
+    min-width: 180px;
+}
+
+.expenses-table.case-expenses th:nth-child(5),
+.expenses-table.case-expenses td:nth-child(5) {
+    width: 160px;
+}
+
+.expenses-table.case-expenses th:nth-child(6),
+.expenses-table.case-expenses td:nth-child(6) {
+    width: 150px;
+    text-align: center;
+}
+
+.expenses-table.case-expenses th:nth-child(7),
+.expenses-table.case-expenses td:nth-child(7) {
+    width: 120px;
+    text-align: center;
+}
+
+/* ====================================
+   Column Widths - Medical Bills (6 columns)
+   ==================================== */
+/* Provider Name */
+.expenses-table.medical-bills th:nth-child(1),
+.expenses-table.medical-bills td:nth-child(1) {
+    width: 220px;
+    min-width: 220px;
+}
+
+/* Service Date */
+.expenses-table.medical-bills th:nth-child(2),
+.expenses-table.medical-bills td:nth-child(2) {
+    width: 150px;
+}
+
+/* Service Type */
+.expenses-table.medical-bills th:nth-child(3),
+.expenses-table.medical-bills td:nth-child(3) {
+    width: 180px;
+}
+
+/* Amount */
+.expenses-table.medical-bills th:nth-child(4),
+.expenses-table.medical-bills td:nth-child(4) {
+    width: 180px;
+    min-width: 180px;
+}
+
+/* Paid By */
+.expenses-table.medical-bills th:nth-child(5),
+.expenses-table.medical-bills td:nth-child(5) {
+    width: 160px;
+}
+
+/* Actions */
+.expenses-table.medical-bills th:nth-child(6),
+.expenses-table.medical-bills td:nth-child(6) {
+    width: 120px;
+    text-align: center;
+}
+
+/* ====================================
+   Responsive
+   ==================================== */
+@media (max-width: 1200px) {
+    .table-wrapper {
+        overflow-x: scroll;
+    }
+
+    .expenses-table {
+        min-width: 1000px;
+    }
+}
+
+@media (max-width: 768px) {
+    .expenses-section {
+        padding: 20px;
+    }
+
+    .section-title {
+        font-size: 20px;
+    }
+
+    .section-subtitle {
+        font-size: 13px;
+    }
+}

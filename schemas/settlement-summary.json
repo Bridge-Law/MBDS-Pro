@@ -1,0 +1,275 @@
+{
+  "title": "Settlement Summary & Disbursement",
+  "description": "Final settlement breakdown and disbursement schedule",
+  "sections": [
+    {
+      "id": "attorney_fee_input",
+      "title": "Attorney Fee Configuration",
+      "fields": [
+        {
+          "name": "contingency_percentage",
+          "label": "Contingency Fee Percentage",
+          "type": "select",
+          "required": true,
+          "options": [
+            {"value": 33.33, "label": "33.33% (1/3)"},
+            {"value": 40, "label": "40%"},
+            {"value": 25, "label": "25%"},
+            {"value": 35, "label": "35%"}
+          ],
+          "default": 33.33
+        }
+      ]
+    },
+    {
+      "id": "recovery_summary",
+      "title": "Recovery Summary",
+      "type": "readonly",
+      "fields": [
+        {
+          "name": "third_party_recovery",
+          "label": "Third Party Insurance Recovery",
+          "type": "currency",
+          "calculated": true,
+          "source": "insurance.third_party.total_recovery"
+        },
+        {
+          "name": "um_uim_recovery",
+          "label": "UM/UIM Recovery",
+          "type": "currency",
+          "calculated": true,
+          "source": "insurance.um_uim.recovery_amount"
+        },
+        {
+          "name": "other_recovery",
+          "label": "Other Recovery",
+          "type": "currency",
+          "default": 0
+        },
+        {
+          "name": "total_gross_recovery",
+          "label": "TOTAL GROSS RECOVERY",
+          "type": "currency",
+          "calculated": true,
+          "formula": "third_party_recovery + um_uim_recovery + other_recovery",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "deductions",
+      "title": "Deductions from Settlement",
+      "type": "readonly",
+      "fields": [
+        {
+          "name": "total_medical_bills",
+          "label": "Total Medical Bills",
+          "type": "currency",
+          "calculated": true,
+          "source": "medical_bills.total"
+        },
+        {
+          "name": "pip_reimbursement",
+          "label": "PIP Reimbursement",
+          "type": "currency",
+          "calculated": true,
+          "source": "insurance.pip.reimbursement_amount"
+        },
+        {
+          "name": "health_insurance_lien",
+          "label": "Health Insurance Lien",
+          "type": "currency",
+          "calculated": true,
+          "source": "insurance.health_insurance.final_lien_amount"
+        },
+        {
+          "name": "total_liens",
+          "label": "Total Liens",
+          "type": "currency",
+          "calculated": true,
+          "formula": "pip_reimbursement + health_insurance_lien"
+        },
+        {
+          "name": "case_expenses",
+          "label": "Case Expenses",
+          "type": "currency",
+          "calculated": true,
+          "source": "attorney_fees.reimbursable_expenses"
+        }
+      ]
+    },
+    {
+      "id": "fee_comparison",
+      "title": "Attorney Fee Comparison",
+      "type": "comparison",
+      "methods": [
+        {
+          "id": "mahler",
+          "name": "Mahler Method",
+          "description": "Attorney fee calculated on total gross recovery",
+          "fields": [
+            {
+              "name": "attorney_fee",
+              "label": "Attorney Fee",
+              "type": "currency",
+              "calculated": true,
+              "source": "attorney_fees.mahler_attorney_fee"
+            },
+            {
+              "name": "client_receives",
+              "label": "Client Receives",
+              "type": "currency",
+              "calculated": true,
+              "formula": "total_gross_recovery - attorney_fee - case_expenses - total_liens - total_medical_bills",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "id": "hamm",
+          "name": "Hamm Method",
+          "description": "Attorney fee calculated on recovery minus medical bills",
+          "fields": [
+            {
+              "name": "attorney_fee",
+              "label": "Attorney Fee",
+              "type": "currency",
+              "calculated": true,
+              "source": "attorney_fees.hamm_attorney_fee"
+            },
+            {
+              "name": "client_receives",
+              "label": "Client Receives",
+              "type": "currency",
+              "calculated": true,
+              "formula": "total_gross_recovery - attorney_fee - case_expenses - total_liens - total_medical_bills",
+              "highlight": true
+            }
+          ]
+        }
+      ],
+      "recommendation": {
+        "field": "client_receives",
+        "strategy": "maximum",
+        "label": "Recommended method for client"
+      }
+    },
+    {
+      "id": "disbursement",
+      "title": "Disbursement Schedule",
+      "type": "table",
+      "auto_populate": true,
+      "fields": [
+        {
+          "name": "payee",
+          "label": "Payee",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "description",
+          "label": "Description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "label": "Amount",
+          "type": "currency",
+          "required": true
+        },
+        {
+          "name": "payment_method",
+          "label": "Payment Method",
+          "type": "select",
+          "options": [
+            "Check",
+            "Wire Transfer",
+            "Direct Payment",
+            "Trust Account"
+          ],
+          "default": "Check"
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "select",
+          "options": [
+            "Pending",
+            "Paid",
+            "Hold"
+          ],
+          "default": "Pending"
+        }
+      ],
+      "auto_items": [
+        {
+          "payee": "Law Firm",
+          "description": "Attorney Fees (Selected Method)",
+          "amount_source": "selected_method.attorney_fee"
+        },
+        {
+          "payee": "Law Firm",
+          "description": "Case Expenses Reimbursement",
+          "amount_source": "case_expenses"
+        },
+        {
+          "payee": "Medical Providers",
+          "description": "Medical Bills Payment",
+          "amount_source": "total_medical_bills"
+        },
+        {
+          "payee": "Insurance Liens",
+          "description": "Lien Reimbursements",
+          "amount_source": "total_liens"
+        },
+        {
+          "payee": "Client",
+          "description": "Net Settlement to Client",
+          "amount_source": "selected_method.client_receives"
+        }
+      ]
+    },
+    {
+      "id": "final_notes",
+      "title": "Settlement Notes",
+      "fields": [
+        {
+          "name": "selected_method",
+          "label": "Selected Calculation Method",
+          "type": "select",
+          "required": true,
+          "options": [
+            {"value": "mahler", "label": "Mahler Method"},
+            {"value": "hamm", "label": "Hamm Method"}
+          ]
+        },
+        {
+          "name": "settlement_date",
+          "label": "Settlement Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "disbursement_date",
+          "label": "Expected Disbursement Date",
+          "type": "date",
+          "required": false
+        },
+        {
+          "name": "special_instructions",
+          "label": "Special Instructions",
+          "type": "textarea",
+          "rows": 4,
+          "placeholder": "Any special instructions for disbursement..."
+        },
+        {
+          "name": "prepared_by",
+          "label": "Prepared By",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

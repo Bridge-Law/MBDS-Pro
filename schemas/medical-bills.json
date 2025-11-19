@@ -1,0 +1,189 @@
+{
+  "title": "Medical Bills",
+  "description": "Comprehensive medical bill tracking with multi-insurance payment allocation (Excel MB Sheet)",
+  "sections": [
+    {
+      "id": "special_entries",
+      "title": "Special Entries",
+      "description": "Bridge Law fees, Wage Loss, Essential Service, Health Subrogation",
+      "fields": [
+        {
+          "name": "wage_loss",
+          "label": "Wage Loss",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "essential_service",
+          "label": "Essential Service",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "health_subrogation",
+          "label": "Health Subrogation",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0,
+          "help_text": "Health insurance subrogation claim (used in DS!T20)"
+        },
+        {
+          "name": "attorney_lien",
+          "label": "Attorney Lien",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0,
+          "help_text": "Attorney lien amount"
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "title": "Medical Providers",
+      "description": "Individual medical provider bills with payment breakdown",
+      "type": "table",
+      "fields": [
+        {
+          "name": "provider_name",
+          "label": "Provider",
+          "type": "provider_select",
+          "provider_type": "medical",
+          "required": true,
+          "placeholder": "Type to search providers..."
+        },
+        {
+          "name": "charges",
+          "label": "Charges",
+          "type": "currency",
+          "required": true,
+          "min": 0
+        },
+        {
+          "name": "pip_1",
+          "label": "PIP #1",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "pip_2",
+          "label": "PIP #2",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "health_1",
+          "label": "Health #1",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "health_2",
+          "label": "Health #2",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "discount",
+          "label": "Discount",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "client_paid",
+          "label": "Client Paid",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "office_paid",
+          "label": "Office Paid",
+          "type": "currency",
+          "required": false,
+          "min": 0,
+          "default": 0
+        },
+        {
+          "name": "balance",
+          "label": "Balance",
+          "type": "currency",
+          "readonly": true,
+          "calculated": true
+        }
+      ],
+      "display": {
+        "show_add_button": true,
+        "show_delete_button": true,
+        "show_totals": true,
+        "row_actions": ["edit", "delete"]
+      }
+    }
+  ],
+  "calculations": {
+    "total_charges": {
+      "formula": "SUM(providers.charges)",
+      "label": "Total Charges"
+    },
+    "total_pip_1": {
+      "formula": "SUM(providers.pip_1)",
+      "label": "Total PIP #1",
+      "description": "Excel MB!G11 - CRITICAL: Used in Mahler!S22, Hamm!S23, DS!T23, DS!Q15"
+    },
+    "total_pip_2": {
+      "formula": "SUM(providers.pip_2)",
+      "label": "Total PIP #2"
+    },
+    "total_health_1": {
+      "formula": "SUM(providers.health_1)",
+      "label": "Total Health #1"
+    },
+    "total_health_2": {
+      "formula": "SUM(providers.health_2)",
+      "label": "Total Health #2"
+    },
+    "total_discount": {
+      "formula": "SUM(providers.discount)",
+      "label": "Total Discount"
+    },
+    "total_office_paid": {
+      "formula": "SUM(providers.office_paid)",
+      "label": "Total Office Paid"
+    },
+    "total_client_paid": {
+      "formula": "SUM(providers.client_paid)",
+      "label": "Total Client Paid"
+    },
+    "total_balance": {
+      "formula": "SUM(providers.balance)",
+      "label": "Total Balance",
+      "description": "Total outstanding balance to be paid from settlement"
+    },
+    "provider_balance": {
+      "formula": "charges - pip_1 - pip_2 - health_1 - health_2 - discount - office_paid - client_paid",
+      "label": "Balance per Provider",
+      "description": "Excel balance calculation for each provider row"
+    },
+    "bridge_law_charges": {
+      "formula": "total_office_paid",
+      "label": "Bridge Law Charges",
+      "description": "Excel F7: Law office fees (references total office paid)"
+    }
+  }
+}

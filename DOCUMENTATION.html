@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBDS Calculator - 개발 문서</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #6b7280;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --code-bg: #f8f9fa;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .doc-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .doc-header {
+            background: linear-gradient(135deg, var(--primary-color), #667eea);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .doc-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .doc-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -5%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .doc-header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-section {
+            background: #f8f9fa;
+            padding: 2rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .progress-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-custom {
+            height: 30px;
+            border-radius: 15px;
+            background: #e5e7eb;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color), #34d399);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .doc-nav {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .nav-pills .nav-link {
+            color: var(--secondary-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin: 0 0.25rem;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: #f3f4f6;
+            color: var(--primary-color);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .doc-content {
+            padding: 3rem 2rem;
+        }
+
+        .section {
+            margin-bottom: 4rem;
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section h3 {
+            color: var(--secondary-color);
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-top: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section h4 {
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .code-block::before {
+            content: attr(data-lang);
+            position: absolute;
+            top: 0.5rem;
+            right: 1rem;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .code-inline {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .file-structure {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 2;
+            margin: 1.5rem 0;
+        }
+
+        .file-structure .folder {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+
+        .file-structure .file {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .file-structure .comment {
+            color: var(--success-color);
+            font-style: italic;
+        }
+
+        .highlight-box {
+            border-left: 4px solid var(--primary-color);
+            background: #eff6ff;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-box.warning {
+            background: #fef3c7;
+            border-left-color: var(--warning-color);
+        }
+
+        .highlight-box.success {
+            background: #d1fae5;
+            border-left-color: var(--success-color);
+        }
+
+        .highlight-box.danger {
+            background: #fee2e2;
+            border-left-color: var(--danger-color);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), #667eea);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card h4 {
+            color: var(--primary-color);
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tech-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            color: var(--primary-color);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0.3rem;
+            border: 1px solid #bfdbfe;
+        }
+
+        .step-card {
+            background: white;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 1rem;
+        }
+
+        .btn-scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s;
+            text-decoration: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .btn-scroll-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .btn-scroll-top:hover {
+            transform: scale(1.1) translateY(-4px);
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.5);
+        }
+
+        .table-custom {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            margin: 1.5rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-custom thead {
+            background: linear-gradient(135deg, var(--primary-color), #667eea);
+            color: white;
+        }
+
+        .table-custom th {
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        .table-custom td {
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table-custom tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+    <div class="doc-container">
+        <!-- Header -->
+        <div class="doc-header">
+            <h1><i class="bi bi-calculator-fill"></i> MBDS Calculator</h1>
+            <p>Medical Bills & Disbursement Settlement Calculator - 개발 문서</p>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section">
+            <div class="progress-card">
+                <h3 class="mb-3"><i class="bi bi-graph-up"></i> 프로젝트 리팩터링 완료</h3>
+                <div class="progress-bar-custom">
+                    <div class="progress-bar-fill" style="width: 100%">100% 완료 ✓</div>
+                </div>
+                <p class="mt-3 mb-0 text-success"><strong><i class="bi bi-check-circle-fill"></i> 2025-11-15 API 표준화 및 프론트엔드 통일 완료</strong></p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="doc-nav">
+            <nav class="nav nav-pills justify-content-center flex-wrap">
+                <a class="nav-link active" href="#overview">개요</a>
+                <a class="nav-link" href="#setup">설치 및 설정</a>
+                <a class="nav-link" href="#architecture">아키텍처</a>
+                <a class="nav-link" href="#database">데이터베이스</a>
+                <a class="nav-link" href="#api">API 문서</a>
+                <a class="nav-link" href="#frontend">프론트엔드</a>
+                <a class="nav-link" href="#workflow">작업 흐름</a>
+            </nav>
+        </div>
+
+        <!-- Content -->
+        <div class="doc-content">
+
+            <!-- Project Overview -->
+            <section id="overview" class="section">
+                <h2><i class="bi bi-info-circle-fill"></i> 프로젝트 개요</h2>
+
+                <p class="lead" style="font-size: 1.2rem; line-height: 1.8;">
+                    <strong>MBDS Calculator</strong>는 인신 상해 법률 사무소를 위한 전문 합의금 계산 시스템입니다.
+                    의료비, 보험금, 변호사 수수료를 체계적으로 관리하고 Mahler/Hamm 두 가지 방식으로
+                    최적의 분배 금액을 계산합니다.
+                </p>
+
+                <div class="highlight-box success">
+                    <h4><i class="bi bi-check-circle-fill"></i> 핵심 기능</h4>
+                    <ul class="mb-0">
+                        <li><strong>실시간 계산:</strong> 입력과 동시에 자동 계산 및 업데이트</li>
+                        <li><strong>자동 저장:</strong> 30초마다 자동으로 작업 내용 저장</li>
+                        <li><strong>이중 계산 방식:</strong> Mahler & Hamm 공식 비교 및 추천</li>
+                        <li><strong>권한 관리:</strong> Admin/Staff 역할 기반 접근 제어</li>
+                        <li><strong>케이스 관리:</strong> 고객별 케이스 추적 및 버전 관리</li>
+                    </ul>
+                </div>
+
+                <h3>기술 스택</h3>
+                <div class="text-center my-4">
+                    <span class="tech-badge"><i class="bi bi-code-slash"></i> PHP 7.4+</span>
+                    <span class="tech-badge"><i class="bi bi-database"></i> MySQL 5.7+</span>
+                    <span class="tech-badge"><i class="bi bi-bootstrap"></i> Bootstrap 5.3</span>
+                    <span class="tech-badge"><i class="bi bi-filetype-js"></i> Vanilla JavaScript</span>
+                    <span class="tech-badge"><i class="bi bi-shield-check"></i> PDO</span>
+                    <span class="tech-badge"><i class="bi bi-filetype-json"></i> JSON Schema</span>
+                </div>
+
+                <h3>프로젝트 특징</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4><i class="bi bi-lightning-charge-fill"></i> JSON 스키마 기반</h4>
+                        <p>코드 수정 없이 JSON 파일만 편집하여 폼 필드를 추가/수정할 수 있습니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-calculator"></i> 이중 계산 엔진</h4>
+                        <p>Mahler와 Hamm 두 가지 방식으로 계산하여 고객에게 최선의 방법을 제시합니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-cloud-upload"></i> 자동 저장</h4>
+                        <p>30초마다 자동으로 저장되어 데이터 손실 걱정이 없습니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-shield-lock-fill"></i> 보안 우선</h4>
+                        <p>PDO prepared statements, password hashing, XSS 방지 등 보안 기능 내장.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-git"></i> 버전 관리</h4>
+                        <p>각 케이스의 계산 내역을 버전별로 저장하고 관리합니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-phone"></i> 반응형 디자인</h4>
+                        <p>모바일, 태블릿, 데스크톱 모든 기기에서 완벽하게 작동합니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Setup Guide -->
+            <section id="setup" class="section">
+                <h2><i class="bi bi-gear-fill"></i> 설치 및 설정</h2>
+
+                <div class="step-card">
+                    <h4><span class="step-number">1</span> 시스템 요구사항 확인</h4>
+                    <ul>
+                        <li>PHP 7.4 이상</li>
+                        <li>MySQL 5.7 이상 또는 MariaDB</li>
+                        <li>Apache 또는 Nginx (또는 PHP 내장 서버)</li>
+                        <li>최소 512MB RAM</li>
+                    </ul>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">2</span> 데이터베이스 생성</h4>
+                    <div class="code-block" data-lang="bash">
+# MySQL에 접속<br>
+mysql -u root -p<br>
+<br>
+# 데이터베이스 생성 및 스키마 import<br>
+source database/schema.sql
+                    </div>
+                    <p>또는 Windows에서:</p>
+                    <div class="code-block" data-lang="batch">
+INSTALL.bat
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">3</span> 설정 파일 수정</h4>
+                    <p><code class="code-inline">includes/config.php</code> 파일을 열고 데이터베이스 정보를 수정하세요:</p>
+                    <div class="code-block" data-lang="php">
+define('DB_HOST', 'localhost');<br>
+define('DB_USER', 'root');<br>
+define('DB_PASS', '<span style="color: #fbbf24;">your_password</span>');  // MySQL 비밀번호<br>
+define('DB_NAME', 'mbds_calculator');
+                    </div>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">4</span> 서버 시작</h4>
+                    <div class="code-block" data-lang="batch">
+# Windows<br>
+start.bat<br>
+<br>
+# 서버가 http://localhost:8080 에서 실행됩니다
+                    </div>
+                </div>
+
+                <div class="highlight-box success">
+                    <h4><i class="bi bi-check-circle"></i> 기본 로그인 정보</h4>
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>역할</th>
+                                <th>아이디</th>
+                                <th>비밀번호</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="status-badge" style="background: #fee2e2; color: #991b1b;">Admin</span></td>
+                                <td><code class="code-inline">admin</code></td>
+                                <td><code class="code-inline">admin123</code></td>
+                            </tr>
+                            <tr>
+                                <td><span class="status-badge status-progress">Staff</span></td>
+                                <td><code class="code-inline">staff1</code></td>
+                                <td><code class="code-inline">admin123</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="mb-0"><strong>⚠️ 보안:</strong> 첫 로그인 후 즉시 비밀번호를 변경하세요!</p>
+                </div>
+            </section>
+
+            <!-- Architecture -->
+            <section id="architecture" class="section">
+                <h2><i class="bi bi-diagram-3-fill"></i> 시스템 아키텍처</h2>
+
+                <h3>폴더 구조</h3>
+                <div class="file-structure">
+<span class="folder">MBDS - Calculator/</span><br>
+├── <span class="folder">database/</span>           <span class="comment"># 데이터베이스 스키마</span><br>
+│   └── <span class="file">schema.sql</span>     <span class="comment"># MySQL 테이블 정의 및 샘플 데이터</span><br>
+├── <span class="folder">includes/</span>           <span class="comment"># 백엔드 핵심 로직</span><br>
+│   ├── <span class="file">config.php</span>     <span class="comment"># 설정 및 상수 정의</span><br>
+│   ├── <span class="file">db.php</span>         <span class="comment"># PDO 데이터베이스 래퍼</span><br>
+│   ├── <span class="file">functions.php</span>  <span class="comment"># 공통 함수 (계산, CRUD 등)</span><br>
+│   └── <span class="file">session.php</span>    <span class="comment"># 인증 및 세션 관리</span><br>
+├── <span class="folder">api/</span>                <span class="comment"># RESTful API 엔드포인트</span><br>
+│   ├── <span class="file">auth.php</span>       <span class="comment"># 로그인/로그아웃</span><br>
+│   ├── <span class="file">cases.php</span>      <span class="comment"># 케이스 CRUD</span><br>
+│   ├── <span class="file">drafts.php</span>     <span class="comment"># 드래프트 저장/로드</span><br>
+│   └── <span class="file">calculations.php</span> <span class="comment"># 계산 엔진</span><br>
+├── <span class="folder">schemas/</span>            <span class="comment"># JSON 폼 스키마</span><br>
+│   ├── <span class="file">medical-bills.json</span><br>
+│   ├── <span class="file">insurance.json</span><br>
+│   ├── <span class="file">attorney-fees.json</span><br>
+│   ├── <span class="file">settlement-summary.json</span><br>
+│   └── <span class="file">calculator-config.json</span><br>
+├── <span class="folder">js/</span>                 <span class="comment"># 프론트엔드 JavaScript</span><br>
+│   ├── <span class="file">calculator.js</span>   <span class="comment"># 메인 계산기 로직</span><br>
+│   ├── <span class="file">form-generator.js</span> <span class="comment"># 동적 폼 생성</span><br>
+│   └── <span class="file">data-manager.js</span> <span class="comment"># API 통신</span><br>
+├── <span class="folder">css/</span>                <span class="comment"># 스타일시트</span><br>
+│   └── <span class="file">custom.css</span>      <span class="comment"># 커스텀 스타일</span><br>
+├── <span class="folder">public_html/</span>        <span class="comment"># 사용자 페이지</span><br>
+│   ├── <span class="file">index.php</span>       <span class="comment"># 로그인 페이지</span><br>
+│   ├── <span class="file">dashboard.php</span>   <span class="comment"># 대시보드</span><br>
+│   └── <span class="file">calculator.php</span>  <span class="comment"># 계산기</span><br>
+├── <span class="file">router.php</span>           <span class="comment"># PHP 서버 라우터</span><br>
+├── <span class="file">start.bat</span>            <span class="comment"># 서버 시작 스크립트</span><br>
+└── <span class="file">INSTALL.bat</span>          <span class="comment"># 설치 스크립트</span>
+                </div>
+
+                <h3>요청 흐름</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4><i class="bi bi-1-circle-fill"></i> 클라이언트 요청</h4>
+                        <p>브라우저에서 페이지 또는 API 요청</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-2-circle-fill"></i> Router</h4>
+                        <p><code class="code-inline">router.php</code>가 요청을 받아 적절한 파일로 라우팅</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-3-circle-fill"></i> 처리</h4>
+                        <p>API 엔드포인트 또는 페이지에서 요청 처리</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-4-circle-fill"></i> 데이터베이스</h4>
+                        <p>필요시 MySQL에서 데이터 조회/수정</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-5-circle-fill"></i> 응답</h4>
+                        <p>JSON (API) 또는 HTML (페이지) 반환</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-6-circle-fill"></i> 업데이트</h4>
+                        <p>JavaScript가 DOM 업데이트 또는 페이지 렌더링</p>
+                    </div>
+                </div>
+
+                <h3>계산 엔진</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <h4><i class="bi bi-calculator"></i> Mahler 방식</h4>
+                            <div class="code-block" data-lang="formula">
+변호사 수수료 = 총 회수액 × 성공보수율<br>
+<br>
+고객 순수익 = 총 회수액 - 변호사 수수료<br>
+            - 의료비 - 유치권 - 비용
+                            </div>
+                            <p class="mb-0"><small><strong>적합한 경우:</strong> 의료비가 상대적으로 낮을 때</small></p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box warning">
+                            <h4><i class="bi bi-calculator-fill"></i> Hamm 방식</h4>
+                            <div class="code-block" data-lang="formula">
+변호사 수수료 = (총 회수액 - 의료비) × 성공보수율<br>
+<br>
+고객 순수익 = 총 회수액 - 변호사 수수료<br>
+            - 의료비 - 유치권 - 비용
+                            </div>
+                            <p class="mb-0"><small><strong>적합한 경우:</strong> 의료비가 상대적으로 높을 때</small></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box success">
+                    <h4><i class="bi bi-lightbulb-fill"></i> 자동 추천</h4>
+                    <p class="mb-0">시스템이 두 방식을 비교하여 고객의 순수익이 더 높은 방법을 자동으로 추천합니다!</p>
+                </div>
+            </section>
+
+            <!-- Database Schema -->
+            <section id="database" class="section">
+                <h2><i class="bi bi-database-fill"></i> 데이터베이스 스키마</h2>
+
+                <h3>테이블 구조</h3>
+
+                <div class="feature-card mb-4">
+                    <h4><i class="bi bi-people-fill"></i> users - 사용자</h4>
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>필드명</th>
+                                <th>타입</th>
+                                <th>설명</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="code-inline">id</code></td>
+                                <td>INT (PK)</td>
+                                <td>사용자 고유 ID</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">username</code></td>
+                                <td>VARCHAR(50)</td>
+                                <td>로그인 아이디 (unique)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">password</code></td>
+                                <td>VARCHAR(255)</td>
+                                <td>해시된 비밀번호</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">role</code></td>
+                                <td>ENUM</td>
+                                <td>admin 또는 staff</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">status</code></td>
+                                <td>ENUM</td>
+                                <td>active 또는 inactive</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="feature-card mb-4">
+                    <h4><i class="bi bi-briefcase-fill"></i> cases - 케이스</h4>
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>필드명</th>
+                                <th>타입</th>
+                                <th>설명</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="code-inline">id</code></td>
+                                <td>INT (PK)</td>
+                                <td>케이스 고유 ID</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">case_number</code></td>
+                                <td>VARCHAR(50)</td>
+                                <td>케이스 번호 (예: CASE-2025-001)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">client_name</code></td>
+                                <td>VARCHAR(100)</td>
+                                <td>고객 이름</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">status</code></td>
+                                <td>ENUM</td>
+                                <td>open, in_progress, settled, closed</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">assigned_to</code></td>
+                                <td>INT (FK)</td>
+                                <td>담당자 (users.id)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="feature-card mb-4">
+                    <h4><i class="bi bi-file-earmark-text-fill"></i> drafts - 드래프트</h4>
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>필드명</th>
+                                <th>타입</th>
+                                <th>설명</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="code-inline">id</code></td>
+                                <td>INT (PK)</td>
+                                <td>드래프트 고유 ID</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">case_id</code></td>
+                                <td>INT (FK)</td>
+                                <td>연결된 케이스 (cases.id)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">draft_name</code></td>
+                                <td>VARCHAR(100)</td>
+                                <td>드래프트 이름</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">version</code></td>
+                                <td>INT</td>
+                                <td>버전 번호</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">data</code></td>
+                                <td>JSON</td>
+                                <td>계산기 데이터 (모든 입력값)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="feature-card mb-4">
+                    <h4><i class="bi bi-clock-history"></i> activity_log - 활동 로그</h4>
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th>필드명</th>
+                                <th>타입</th>
+                                <th>설명</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code class="code-inline">id</code></td>
+                                <td>INT (PK)</td>
+                                <td>로그 고유 ID</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">user_id</code></td>
+                                <td>INT (FK)</td>
+                                <td>사용자 (users.id)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">action</code></td>
+                                <td>VARCHAR(100)</td>
+                                <td>수행한 작업 (login, case_created 등)</td>
+                            </tr>
+                            <tr>
+                                <td><code class="code-inline">description</code></td>
+                                <td>TEXT</td>
+                                <td>작업 설명</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- API Documentation -->
+            <section id="api" class="section">
+                <h2><i class="bi bi-cloud-fill"></i> API 문서</h2>
+
+                <h3>API 표준화 (2025-11-15 리팩터링)</h3>
+                
+                <div class="highlight-box success">
+                    <h4><i class="bi bi-check-circle-fill"></i> 표준화된 API 구조</h4>
+                    <p><strong>모든 API 응답은 다음 형식을 따릅니다:</strong></p>
+                    <div class="code-block" data-lang="json">
+{
+  "success": true|false,
+  "message": "설명 메시지",
+  "data": { ... },
+  "errors": { ... }
+}
+                    </div>
+                </div>
+
+                <h4><i class="bi bi-gear-fill"></i> 개선사항</h4>
+                <ul>
+                    <li><strong>PDO 헬퍼 함수:</strong> 모든 API가 `includes/db.php`의 PDO 헬퍼 사용 (SQL injection 방지)</li>
+                    <li><strong>입력 검증:</strong> `getJsonBody()`, `validateMaxLength()`, `validateRequired()` 함수로 일관된 입력 처리</li>
+                    <li><strong>권한 확인:</strong> `requireLogin()`, `requirePermission()` 함수로 접근 제어</li>
+                    <li><strong>역할 기반 접근:</strong> 민감한 엔드포인트에 admin/manager 권한 확인 추가</li>
+                    <li><strong>중앙화된 API 클라이언트:</strong> JavaScript의 모든 API 호출이 `DataManager.apiCall()` 사용</li>
+                    <li><strong>일관된 에러 처리:</strong> HTTP 상태 코드, JSON 파싱, 권한 오류 모두 표준화</li>
+                </ul>
+
+                <h4><i class="bi bi-shield-check"></i> 데이터베이스 헬퍼 함수</h4>
+                <p><strong>위치:</strong> <code class="code-inline">includes/db.php</code></p>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>dbQuery()</h4>
+                        <p>SELECT 쿼리 실행 (단일 행 반환)</p>
+                        <div class="code-block" data-lang="php">
+$row = dbQuery(
+  "SELECT * FROM users WHERE id = ?",
+  [$user_id]
+);
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <h4>dbExecute()</h4>
+                        <p>INSERT/UPDATE/DELETE 실행</p>
+                        <div class="code-block" data-lang="php">
+$result = dbExecute(
+  "INSERT INTO cases (client_name, status) VALUES (?, ?)",
+  [$name, 'open']
+);
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Transaction 함수</h4>
+                        <p>원자성 보장 (다중 쿼리)</p>
+                        <div class="code-block" data-lang="php">
+dbBeginTransaction();
+dbExecute("UPDATE ...", [...]);
+dbExecute("INSERT ...", [...]);
+dbCommit(); // 또는 dbRollback()
+                        </div>
+                    </div>
+                </div>
+
+                <h4><i class="bi bi-code"></i> 권한 확인 함수</h4>
+                <p><strong>위치:</strong> <code class="code-inline">includes/functions.php</code></p>
+                <div class="code-block" data-lang="php">
+// 로그인 확인
+requireLogin();
+
+// 특정 권한 확인
+requirePermission('cases', 'edit');
+
+// 현재 사용자 정보 가져오기
+$user_id = getCurrentUserId();
+$user_role = getCurrentUserRole();
+
+// 민감한 엔드포인트 예시 (analytics)
+if (!in_array(getCurrentUserRole(), ['admin', 'manager'])) {
+    errorResponse('Unauthorized', 403);
+}
+                </div>
+
+                <h3>인증 API (<code class="code-inline">api/auth.php</code>)</h3>
+                <div class="feature-card">
+                    <h4>POST /api/auth.php?action=login</h4>
+                    <p><strong>설명:</strong> 사용자 로그인</p>
+                    <p><strong>요청 본문:</strong></p>
+                    <div class="code-block" data-lang="json">
+{<br>
+  "username": "admin",<br>
+  "password": "admin123"<br>
+}
+                    </div>
+                    <p><strong>응답:</strong></p>
+                    <div class="code-block" data-lang="json">
+{<br>
+  "success": true,<br>
+  "message": "Login successful",<br>
+  "data": {<br>
+    "user": {<br>
+      "id": 1,<br>
+      "username": "admin",<br>
+      "role": "admin"<br>
+    }<br>
+  }<br>
+}
+                    </div>
+                </div>
+
+                <h3>케이스 API (<code class="code-inline">api/cases.php</code>)</h3>
+                <div class="feature-card mb-3">
+                    <h4>GET /api/cases.php?action=list</h4>
+                    <p><strong>설명:</strong> 모든 케이스 목록 조회</p>
+                    <p><strong>권한:</strong> Admin은 모든 케이스, Staff는 자신에게 할당된 케이스만</p>
+                </div>
+
+                <div class="feature-card mb-3">
+                    <h4>POST /api/cases.php?action=create</h4>
+                    <p><strong>설명:</strong> 새 케이스 생성</p>
+                    <div class="code-block" data-lang="json">
+{<br>
+  "client_name": "John Doe",<br>
+  "incident_date": "2025-01-15",<br>
+  "case_type": "Personal Injury"<br>
+}
+                    </div>
+                </div>
+
+                <h3>계산 API (<code class="code-inline">api/calculations.php</code>)</h3>
+                <div class="feature-card">
+                    <h4>POST /api/calculations.php?action=calculate</h4>
+                    <p><strong>설명:</strong> Mahler & Hamm 방식으로 계산</p>
+                    <p><strong>요청 본문:</strong></p>
+                    <div class="code-block" data-lang="json">
+{<br>
+  "medical_bills": {<br>
+    "providers": [...]<br>
+  },<br>
+  "insurance": {<br>
+    "third_party": { "total_recovery": 50000 }<br>
+  },<br>
+  "attorney_fees": {<br>
+    "fee_structure": { "contingency_percentage": 33.33 }<br>
+  }<br>
+}
+                    </div>
+                    <p><strong>응답:</strong> Mahler/Hamm 수수료, 고객 순수익, 추천 방법 등</p>
+                </div>
+            </section>
+
+            <!-- Frontend -->
+            <section id="frontend" class="section">
+                <h2><i class="bi bi-palette-fill"></i> 프론트엔드</h2>
+
+                <h3>중앙화된 API 클라이언트: DataManager</h3>
+                
+                <div class="highlight-box">
+                    <h4><i class="bi bi-lightbulb-fill"></i> DataManager 패턴</h4>
+                    <p>
+                        모든 JavaScript 파일에서 <code class="code-inline">DataManager.apiCall()</code>을 사용하여 API와 통신합니다.
+                        이를 통해 일관된 에러 처리, 인증 관리, HTTP 상태 코드 검사를 보장합니다.
+                    </p>
+                </div>
+
+                <h4><i class="bi bi-gear-fill"></i> DataManager 주요 메서드</h4>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>apiCall(endpoint, options)</h4>
+                        <p>기본 API 호출 메서드</p>
+                        <div class="code-block" data-lang="javascript">
+DataManager.apiCall('api/cases.php', {
+  method: 'POST',
+  body: { client_name: 'John' }
+})
+.then(data => { /* 성공 */ })
+.catch(error => { 
+  console.error(error.status, error.payload);
+});
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <h4>login(username, password)</h4>
+                        <p>로그인 처리</p>
+                        <div class="code-block" data-lang="javascript">
+DataManager.login('admin', 'admin123')
+  .then(() => location.href = '/dashboard')
+  .catch(err => alert(err.message));
+                        </div>
+                    </div>
+                    <div class="feature-card">
+                        <h4>getCases()</h4>
+                        <p>케이스 목록 조회</p>
+                        <div class="code-block" data-lang="javascript">
+DataManager.getCases()
+  .then(cases => { /* 목록 처리 */ })
+  .catch(err => handleError(err));
+                        </div>
+                    </div>
+                </div>
+
+                <h4><i class="bi bi-exclamation-triangle"></i> 에러 처리</h4>
+                <p>DataManager는 다음 상황에서 <code class="code-inline">Error</code> 객체를 던집니다:</p>
+                <ul>
+                    <li><strong>HTTP 4xx/5xx:</strong> status 속성 포함</li>
+                    <li><strong>JSON 파싱 오류:</strong> 응답이 유효하지 않은 JSON</li>
+                    <li><strong>401 (Unauthorized):</strong> 자동으로 로그인 페이지로 리다이렉트</li>
+                    <li><strong>API 응답 오류:</strong> `success: false` 응답도 exception으로 처리</li>
+                </ul>
+
+                <h3>주요 JavaScript 컴포넌트</h3>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4><i class="bi bi-gear"></i> SettlementCalculator</h4>
+                        <p>메인 계산기 클래스. 모든 모듈을 조율하고 계산을 수행합니다.</p>
+                        <p><strong>위치:</strong> <code class="code-inline">js/calculator.js</code></p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-grid"></i> FormGenerator</h4>
+                        <p>JSON 스키마를 읽어 동적으로 HTML 폼을 생성합니다.</p>
+                        <p><strong>위치:</strong> <code class="code-inline">js/form-generator.js</code></p>
+                    </div>
+                    <div class="feature-card">
+                        <h4><i class="bi bi-arrow-left-right"></i> DataManager</h4>
+                        <p>중앙화된 API 클라이언트 (위에서 설명)</p>
+                        <p><strong>위치:</strong> <code class="code-inline">js/data-manager.js</code></p>
+                    </div>
+                </div>
+
+                <h3>페이지 구성</h3>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <h4><i class="bi bi-door-open"></i> index.php</h4>
+                            <p>로그인 페이지</p>
+                            <ul class="mb-0">
+                                <li>사용자 인증</li>
+                                <li>세션 생성</li>
+                                <li>역할 확인</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <h4><i class="bi bi-speedometer2"></i> dashboard.php</h4>
+                            <p>대시보드</p>
+                            <ul class="mb-0">
+                                <li>케이스 목록</li>
+                                <li>검색/필터</li>
+                                <li>통계</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <h4><i class="bi bi-calculator"></i> calculator.php</h4>
+                            <p>계산기</p>
+                            <ul class="mb-0">
+                                <li>4개 모듈</li>
+                                <li>실시간 계산</li>
+                                <li>자동 저장</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workflow -->
+            <section id="workflow" class="section">
+                <h2><i class="bi bi-diagram-2-fill"></i> 작업 흐름</h2>
+
+                <h3>일반적인 사용 시나리오</h3>
+
+                <div class="step-card">
+                    <h4><span class="step-number">1</span> 로그인</h4>
+                    <p>사용자가 <code class="code-inline">index.php</code>에서 로그인</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">2</span> 케이스 생성 또는 선택</h4>
+                    <p>대시보드에서 새 케이스를 생성하거나 기존 케이스를 엽니다</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">3</span> 의료비 입력</h4>
+                    <p>Medical Bills 모듈에서 병원, 날짜, 금액, 지불자 정보 입력</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">4</span> 보험 정보 입력</h4>
+                    <p>Insurance 모듈에서 Third Party, PIP, UM/UIM, Health Insurance 정보 입력</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">5</span> 변호사 수수료 설정</h4>
+                    <p>Attorney Fees 모듈에서 성공보수율 및 비용 입력</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">6</span> 결과 확인</h4>
+                    <p>Settlement Summary에서 Mahler/Hamm 비교 및 최종 분배액 확인</p>
+                </div>
+
+                <div class="step-card">
+                    <h4><span class="step-number">7</span> 저장 및 내보내기</h4>
+                    <p>자동 저장되거나 수동으로 드래프트 저장, 필요시 JSON으로 내보내기</p>
+                </div>
+
+                <h3>자동 저장 프로세스</h3>
+                <div class="highlight-box">
+                    <ol>
+                        <li>30초마다 타이머 실행</li>
+                        <li>모든 폼 데이터 수집</li>
+                        <li>API로 전송 (<code class="code-inline">POST /api/drafts.php?action=save</code>)</li>
+                        <li>데이터베이스에 JSON 저장</li>
+                        <li>화면 하단에 "Last saved: HH:MM:SS" 표시</li>
+                    </ol>
+                </div>
+
+                <h3>계산 프로세스</h3>
+                <div class="highlight-box warning">
+                    <ol>
+                        <li>입력 필드 변경 감지</li>
+                        <li>모든 모듈 데이터 수집</li>
+                        <li>API로 전송 (<code class="code-inline">POST /api/calculations.php?action=calculate</code>)</li>
+                        <li>Mahler & Hamm 수수료 계산</li>
+                        <li>고객 순수익 비교</li>
+                        <li>최적 방법 추천</li>
+                        <li>화면에 결과 업데이트</li>
+                    </ol>
+                </div>
+
+                <h3>스모크 테스트</h3>
+                <div class="highlight-box success">
+                    <h4><i class="bi bi-check-circle-fill"></i> 자동화된 API 테스트</h4>
+                    <p>
+                        <code class="code-inline">scripts/smoke_test.php</code>를 사용하여 주요 API 엔드포인트를 테스트할 수 있습니다.
+                    </p>
+                </div>
+
+                <h4><i class="bi bi-terminal"></i> 스모크 테스트 실행</h4>
+                <div class="code-block" data-lang="bash">
+# 기본 실행 (인증 스킵)
+php scripts/smoke_test.php --skip-auth
+
+# 로그인 및 전체 테스트
+php scripts/smoke_test.php \
+  --base "http://localhost/MBDS%20-%20Calculator" \
+  --user "admin" \
+  --pass "admin123" \
+  --case 1
+
+# 특정 케이스 테스트
+php scripts/smoke_test.php --skip-auth --case 5
+                </div>
+
+                <h4><i class="bi bi-list-check"></i> 테스트 범위</h4>
+                <ul>
+                    <li>✅ 인증 (로그인)</li>
+                    <li>✅ 케이스 목록 조회</li>
+                    <li>✅ 케이스 통계</li>
+                    <li>✅ 드래프트 조회</li>
+                    <li>✅ 드래프트 저장</li>
+                </ul>
+
+                <h4><i class="bi bi-gear-fill"></i> 스모크 테스트 옵션</h4>
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>옵션</th>
+                            <th>설명</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code class="code-inline">--skip-auth</code></td>
+                            <td>로그인 테스트 건너뛰기</td>
+                            <td>--skip-auth</td>
+                        </tr>
+                        <tr>
+                            <td><code class="code-inline">--base</code></td>
+                            <td>기본 URL</td>
+                            <td>--base "http://localhost/MBDS%20-%20Calculator"</td>
+                        </tr>
+                        <tr>
+                            <td><code class="code-inline">--user</code></td>
+                            <td>사용자명</td>
+                            <td>--user "admin"</td>
+                        </tr>
+                        <tr>
+                            <td><code class="code-inline">--pass</code></td>
+                            <td>비밀번호</td>
+                            <td>--pass "admin123"</td>
+                        </tr>
+                        <tr>
+                            <td><code class="code-inline">--case</code></td>
+                            <td>케이스 ID</td>
+                            <td>--case 1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Scroll to Top Button -->
+    <a href="#" class="btn-scroll-top" id="scrollTopBtn">
+        <i class="bi bi-arrow-up" style="font-size: 1.5rem;"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('.doc-nav .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                    document.querySelectorAll('.doc-nav .nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+
+        // Scroll to top button
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        window.addEventListener('scroll', function() {
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Highlight current section
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.doc-nav .nav-link');
+
+            let current = '';
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>

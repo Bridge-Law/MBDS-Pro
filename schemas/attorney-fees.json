@@ -1,0 +1,58 @@
+{
+  "title": "Attorney Fees",
+  "description": "Calculate attorney fees using Mahler or Hamm methods",
+  "sections": [
+    {
+      "id": "fee_structure",
+      "title": "Fee Structure",
+      "fields": [
+        {
+          "name": "contingency_percentage",
+          "label": "Contingency Fee Percentage",
+          "type": "select",
+          "required": true,
+          "options": [
+            {"value": 33.33, "label": "33.33% (1/3)"},
+            {"value": 40, "label": "40%"},
+            {"value": 25, "label": "25%"},
+            {"value": 35, "label": "35%"}
+          ],
+          "default": 33.33
+        },
+        {
+          "name": "calculation_method",
+          "label": "Calculation Method",
+          "type": "select",
+          "required": true,
+          "options": [
+            {"value": "mahler", "label": "Mahler Formula (Fee on Total Recovery)"},
+            {"value": "hamm", "label": "Hamm Formula (Fee on Recovery minus Medical Bills)"},
+            {"value": "compare", "label": "Compare Both Methods"}
+          ],
+          "default": "compare",
+          "help_text": "Mahler: 1/3 of total recovery | Hamm: 1/3 of (recovery - medical bills)"
+        }
+      ]
+    }
+  ],
+  "calculations": {
+    "mahler_attorney_fee": {
+      "formula": "(total_recovery * contingency_percentage) / 100",
+      "label": "Attorney Fee (Mahler Method)",
+      "requires": ["total_recovery", "contingency_percentage"]
+    },
+    "hamm_attorney_fee": {
+      "formula": "((total_recovery - total_medical_bills) * contingency_percentage) / 100",
+      "label": "Attorney Fee (Hamm Method)",
+      "requires": ["total_recovery", "total_medical_bills", "contingency_percentage"]
+    },
+    "mahler_client_net": {
+      "formula": "total_recovery - mahler_attorney_fee - reimbursable_expenses - total_liens - total_medical_bills",
+      "label": "Client Net (Mahler Method)"
+    },
+    "hamm_client_net": {
+      "formula": "total_recovery - hamm_attorney_fee - reimbursable_expenses - total_liens - total_medical_bills",
+      "label": "Client Net (Hamm Method)"
+    }
+  }
+}

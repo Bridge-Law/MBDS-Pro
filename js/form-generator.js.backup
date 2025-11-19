@@ -1,0 +1,451 @@
+/**
+ * Form Generator
+ * Dynamically generates forms from JSON schemas
+ */
+
+class FormGenerator {
+    constructor() {
+        this.schemas = {};
+    }
+
+    /**
+     * Load schema from JSON file
+     */
+    async loadSchema(schemaName) {
+        if (this.schemas[schemaName]) {
+            return this.schemas[schemaName];
+        }
+
+        try {
+            const response = await fetch(`../schemas/${schemaName}.json`);
+            const schema = await response.json();
+            this.schemas[schemaName] = schema;
+            return schema;
+        } catch (error) {
+            console.error(`Error loading schema ${schemaName}:`, error);
+            return null;
+        }
+    }
+
+    /**
+     * Generate form from schema
+     */
+    generateForm(schema, data = {}) {
+        const container = document.createElement('div');
+        container.className = 'schema-form';
+
+        // Add title
+        if (schema.title) {
+            const title = document.createElement('h4');
+            title.className = 'mb-3';
+            title.textContent = schema.title;
+            container.appendChild(title);
+        }
+
+        // Add description
+        if (schema.description) {
+            const desc = document.createElement('p');
+            desc.className = 'text-muted mb-4';
+            desc.textContent = schema.description;
+            container.appendChild(desc);
+        }
+
+        // Generate based on type
+        if (schema.type === 'table') {
+            container.appendChild(this.generateTable(schema, data));
+        } else if (schema.sections) {
+            schema.sections.forEach(section => {
+                container.appendChild(this.generateSection(section, data[section.id] || {}));
+            });
+        }
+
+        return container;
+    }
+
+    /**
+     * Generate table form
+     */
+    generateTable(schema, data = {}) {
+        const container = document.createElement('div');
+        container.className = 'table-form mb-4';
+
+        const tableWrapper = document.createElement('div');
+        tableWrapper.className = 'table-responsive';
+
+        const table = document.createElement('table');
+        table.className = 'table table-bordered';
+
+        // Table header
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+
+        schema.fields.forEach(field => {
+            const th = document.createElement('th');
+            th.textContent = field.label;
+            if (field.required) {
+                th.innerHTML += ' <span class="text-danger">*</span>';
+            }
+            headerRow.appendChild(th);
+        });
+
+        // Actions column
+        const actionsHeader = document.createElement('th');
+        actionsHeader.textContent = 'Actions';
+        actionsHeader.style.width = '100px';
+        headerRow.appendChild(actionsHeader);
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        // Table body
+        const tbody = document.createElement('tbody');
+        tbody.setAttribute('data-table-body', '');
+
+        // Add existing rows
+        const rows = data.providers || data.expenses || [];
+        rows.forEach((rowData, index) => {
+            tbody.appendChild(this.generateTableRow(schema.fields, rowData, index));
+        });
+
+        // Add empty row if no data
+        if (rows.length === 0) {
+            tbody.appendChild(this.generateTableRow(schema.fields, {}, 0));
+        }
+
+        table.appendChild(tbody);
+
+        // Table footer with totals
+        if (schema.calculations) {
+            const tfoot = document.createElement('tfoot');
+            tfoot.setAttribute('data-table-footer', '');
+            table.appendChild(tfoot);
+        }
+
+        tableWrapper.appendChild(table);
+        container.appendChild(tableWrapper);
+
+        // Add row button
+        if (schema.display?.show_add_button !== false) {
+            const addButton = document.createElement('button');
+            addButton.type = 'button';
+            addButton.className = 'btn btn-outline-primary btn-sm mt-2';
+            addButton.textContent = '+ Add Row';
+            addButton.addEventListener('click', () => {
+                const newRow = this.generateTableRow(schema.fields, {}, tbody.children.length);
+                tbody.appendChild(newRow);
+                this.triggerCalculation();
+            });
+            container.appendChild(addButton);
+        }
+
+        return container;
+    }
+
+    /**
+     * Generate table row
+     */
+    generateTableRow(fields, data = {}, index = 0) {
+        const row = document.createElement('tr');
+
+        fields.forEach(field => {
+            const td = document.createElement('td');
+            const input = this.generateField(field, data[field.name], `row-${index}`);
+            td.appendChild(input);
+            row.appendChild(td);
+        });
+
+        // Actions column
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'text-center';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-sm btn-outline-danger';
+        deleteBtn.textContent = '×';
+        deleteBtn.addEventListener('click', () => {
+            row.remove();
+            this.triggerCalculation();
+        });
+
+        actionsTd.appendChild(deleteBtn);
+        row.appendChild(actionsTd);
+
+        return row;
+    }
+
+    /**
+     * Generate section
+     */
+    generateSection(section, data = {}) {
+        const container = document.createElement('div');
+        container.className = 'form-section mb-4 card';
+        container.setAttribute('data-section', section.id);
+
+        const cardBody = document.createElement('div');
+        cardBody.className = 'card-body';
+
+        // Section title
+        if (section.title) {
+            const title = document.createElement('h5');
+            title.className = 'card-title mb-3';
+            title.textContent = section.title;
+            cardBody.appendChild(title);
+        }
+
+        // Generate fields based on section type
+        if (section.type === 'table') {
+            const tableSchema = { ...section, type: 'table' };
+            cardBody.appendChild(this.generateTable(tableSchema, data));
+        } else {
+            const fieldsContainer = document.createElement('div');
+            fieldsContainer.className = 'row';
+
+            section.fields.forEach(field => {
+                const col = document.createElement('div');
+                col.className = field.type === 'textarea' ? 'col-12 mb-3' : 'col-md-6 mb-3';
+
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+
+                const label = document.createElement('label');
+                label.className = 'form-label';
+                label.textContent = field.label;
+                if (field.required) {
+                    label.innerHTML += ' <span class="text-danger">*</span>';
+                }
+                formGroup.appendChild(label);
+
+                const input = this.generateField(field, data[field.name], section.id);
+                formGroup.appendChild(input);
+
+                if (field.help_text) {
+                    const help = document.createElement('small');
+                    help.className = 'form-text text-muted';
+                    help.textContent = field.help_text;
+                    formGroup.appendChild(help);
+                }
+
+                col.appendChild(formGroup);
+                fieldsContainer.appendChild(col);
+            });
+
+            cardBody.appendChild(fieldsContainer);
+        }
+
+        container.appendChild(cardBody);
+        return container;
+    }
+
+    /**
+     * Generate individual field
+     */
+    generateField(field, value = '', prefix = '') {
+        const fieldName = prefix ? `${prefix}-${field.name}` : field.name;
+
+        let input;
+
+        switch (field.type) {
+            case 'text':
+            case 'email':
+                input = document.createElement('input');
+                input.type = field.type;
+                input.className = 'form-control';
+                input.name = fieldName;
+                input.value = value || '';
+                if (field.placeholder) input.placeholder = field.placeholder;
+                if (field.required) input.required = true;
+                break;
+
+            case 'date':
+                input = document.createElement('input');
+                input.type = 'date';
+                input.className = 'form-control';
+                input.name = fieldName;
+                input.value = value || '';
+                if (field.placeholder) input.placeholder = field.placeholder;
+                if (field.required) input.required = true;
+                if (field.readonly) input.setAttribute('readonly', true);
+                break;
+
+            case 'currency':
+                input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'form-control';
+                input.name = fieldName;
+                input.value = value || '';
+                input.step = '0.01';
+                input.min = field.min || '0';
+                if (field.required) input.required = true;
+
+                // Auto-fill date field when value is entered
+                if (field.trigger_date_field) {
+                    input.addEventListener('input', (e) => {
+                        const dateFieldName = prefix ? `${prefix}-${field.trigger_date_field}` : field.trigger_date_field;
+                        const dateField = document.querySelector(`input[name="${dateFieldName}"]`);
+                        if (dateField && e.target.value && !dateField.value) {
+                            const today = new Date().toISOString().split('T')[0];
+                            dateField.value = today;
+                            dateField.setAttribute('readonly', true);
+                        }
+                    });
+                }
+
+                input.addEventListener('change', () => this.triggerCalculation());
+                break;
+
+            case 'select':
+                input = document.createElement('select');
+                input.className = 'form-select';
+                input.name = fieldName;
+                if (field.required) input.required = true;
+
+                // Add empty option
+                const emptyOption = document.createElement('option');
+                emptyOption.value = '';
+                emptyOption.textContent = 'Select...';
+                input.appendChild(emptyOption);
+
+                // Add options
+                const options = Array.isArray(field.options) ? field.options : [];
+                options.forEach(opt => {
+                    const option = document.createElement('option');
+                    if (typeof opt === 'object') {
+                        option.value = opt.value;
+                        option.textContent = opt.label;
+                    } else {
+                        option.value = opt;
+                        option.textContent = opt;
+                    }
+                    if (value && option.value == value) {
+                        option.selected = true;
+                    }
+                    input.appendChild(option);
+                });
+
+                input.addEventListener('change', () => this.triggerCalculation());
+                break;
+
+            case 'textarea':
+                input = document.createElement('textarea');
+                input.className = 'form-control';
+                input.name = fieldName;
+                input.value = value || '';
+                input.rows = field.rows || 3;
+                if (field.placeholder) input.placeholder = field.placeholder;
+                if (field.required) input.required = true;
+                break;
+
+            case 'checkbox':
+                const wrapper = document.createElement('div');
+                wrapper.className = 'form-check';
+
+                input = document.createElement('input');
+                input.type = 'checkbox';
+                input.className = 'form-check-input';
+                input.name = fieldName;
+                input.checked = value || field.default || false;
+
+                const label = document.createElement('label');
+                label.className = 'form-check-label';
+                label.textContent = field.label || '';
+
+                wrapper.appendChild(input);
+                wrapper.appendChild(label);
+
+                input.addEventListener('change', () => this.triggerCalculation());
+
+                return wrapper;
+
+            default:
+                input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'form-control';
+                input.name = fieldName;
+                input.value = value || '';
+        }
+
+        input.setAttribute('data-field', field.name);
+        input.setAttribute('data-field-type', field.type);
+
+        return input;
+    }
+
+    /**
+     * Trigger calculation event
+     */
+    triggerCalculation() {
+        document.dispatchEvent(new CustomEvent('calculationNeeded'));
+    }
+
+    /**
+     * Get form data
+     */
+    getFormData(container) {
+        const data = {};
+
+        // Get section data
+        container.querySelectorAll('[data-section]').forEach(section => {
+            const sectionId = section.getAttribute('data-section');
+            data[sectionId] = this.getSectionData(section);
+        });
+
+        // Get table data
+        container.querySelectorAll('[data-table-body]').forEach(tbody => {
+            const tableData = [];
+            tbody.querySelectorAll('tr').forEach(row => {
+                const rowData = {};
+                row.querySelectorAll('[data-field]').forEach(field => {
+                    const fieldName = field.getAttribute('data-field');
+                    const fieldType = field.getAttribute('data-field-type');
+
+                    if (fieldType === 'checkbox') {
+                        rowData[fieldName] = field.checked;
+                    } else if (fieldType === 'currency') {
+                        rowData[fieldName] = parseFloat(field.value) || 0;
+                    } else {
+                        rowData[fieldName] = field.value;
+                    }
+                });
+                if (Object.keys(rowData).length > 0) {
+                    tableData.push(rowData);
+                }
+            });
+
+            // Determine what type of table this is
+            if (tableData.length > 0) {
+                if (tableData[0].provider_name) {
+                    data.providers = tableData;
+                } else if (tableData[0].expense_type) {
+                    data.expenses = tableData;
+                }
+            }
+        });
+
+        return data;
+    }
+
+    /**
+     * Get section data
+     */
+    getSectionData(section) {
+        const data = {};
+
+        section.querySelectorAll('[data-field]').forEach(field => {
+            const fieldName = field.getAttribute('data-field');
+            const fieldType = field.getAttribute('data-field-type');
+
+            if (fieldType === 'checkbox') {
+                data[fieldName] = field.checked;
+            } else if (fieldType === 'currency') {
+                data[fieldName] = parseFloat(field.value) || 0;
+            } else {
+                data[fieldName] = field.value;
+            }
+        });
+
+        return data;
+    }
+}
+
+// Export for use in other scripts
+window.FormGenerator = FormGenerator;

@@ -1,0 +1,276 @@
+{
+  "title": "Insurance Information",
+  "description": "Manage all insurance-related recoveries and payments",
+  "type": "table",
+  "fields": [
+    {
+      "name": "insurance_type",
+      "label": "Insurance Type",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "3rd_party_1", "label": "3rd Party #1" },
+        { "value": "3rd_party_2", "label": "3rd Party #2" },
+        { "value": "pip_1", "label": "PIP #1" },
+        { "value": "pip_2", "label": "PIP #2" },
+        { "value": "um", "label": "UM" },
+        { "value": "uim", "label": "UIM" },
+        { "value": "health_1", "label": "Health #1" },
+        { "value": "health_2", "label": "Health #2" }
+      ]
+    },
+    {
+      "name": "carrier_name",
+      "label": "Insurance Company",
+      "type": "carrier_select",
+      "carrier_type": "auto",
+      "required": true,
+      "auto_fill_fields": []
+    },
+    {
+      "name": "carrier_phone",
+      "label": "Phone Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "carrier_extension",
+      "label": "Extension Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "carrier_fax",
+      "label": "Fax Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "carrier_email",
+      "label": "Email",
+      "type": "email",
+      "required": false
+    },
+    {
+      "name": "carrier_address",
+      "label": "Address",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "claim_number",
+      "label": "Claim Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "adjuster_name",
+      "label": "Adjuster Name",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "adjuster_phone",
+      "label": "Adjuster Phone Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "adjuster_fax",
+      "label": "Adjuster Fax Number",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "adjuster_email",
+      "label": "Adjuster Email",
+      "type": "email",
+      "required": false
+    },
+    {
+      "name": "adjuster_upload_link",
+      "label": "Upload Link",
+      "type": "text",
+      "required": false
+    },
+    {
+      "name": "policy_limit",
+      "label": "Policy Limit",
+      "type": "currency",
+      "required": false,
+      "min": 0
+    },
+    {
+      "name": "amount",
+      "label": "Amount",
+      "type": "currency",
+      "required": true,
+      "min": 0,
+      "help_text": "Recovery amount or lien amount"
+    },
+    {
+      "name": "recovery_date",
+      "label": "Date",
+      "type": "date",
+      "required": false,
+      "help_text": "Recovery or payment date"
+    },
+    {
+      "name": "note",
+      "label": "Note",
+      "type": "textarea",
+      "required": false,
+      "rows": 4
+    },
+    {
+      "name": "health_insurance_name",
+      "label": "Health Insurance Name",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "health_phone",
+      "label": "Phone #",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "member_id",
+      "label": "Member ID #",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "name_of_insured",
+      "label": "Name of Insured",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "medicare_recipient",
+      "label": "Medicare Recipient",
+      "type": "radio",
+      "required": false,
+      "options": [
+        { "value": "yes", "label": "Yes" },
+        { "value": "no", "label": "No" }
+      ],
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "medicare_id_number",
+      "label": "ID Number",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"],
+      "show_if": {
+        "field": "medicare_recipient",
+        "value": "yes"
+      }
+    },
+    {
+      "name": "medicare_claim_number",
+      "label": "Claim #",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"],
+      "show_if": {
+        "field": "medicare_recipient",
+        "value": "yes"
+      }
+    },
+    {
+      "name": "health_claims_representative",
+      "label": "Claims Representative",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "health_phone_number",
+      "label": "Phone Number",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "health_fax_number",
+      "label": "Fax Number",
+      "type": "text",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    },
+    {
+      "name": "health_email",
+      "label": "Email",
+      "type": "email",
+      "required": false,
+      "show_for_types": ["health_1", "health_2"]
+    }
+  ],
+  "display": {
+    "show_add_button": true
+  },
+  "calculations": {
+    "total_3rd_party_1": {
+      "formula": "SUM(insurance WHERE insurance_type = '3rd_party_1')",
+      "label": "3RD PARTY #1"
+    },
+    "total_3rd_party_2": {
+      "formula": "SUM(insurance WHERE insurance_type = '3rd_party_2')",
+      "label": "3RD PARTY #2"
+    },
+    "total_3rd_party": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('3rd_party_1', '3rd_party_2'))",
+      "label": "TOTAL 3RD PARTY RECOVERY"
+    },
+    "total_pip_1": {
+      "formula": "SUM(insurance WHERE insurance_type = 'pip_1')",
+      "label": "PIP #1"
+    },
+    "total_pip_2": {
+      "formula": "SUM(insurance WHERE insurance_type = 'pip_2')",
+      "label": "PIP #2"
+    },
+    "total_pip": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('pip_1', 'pip_2'))",
+      "label": "TOTAL PIP"
+    },
+    "total_um": {
+      "formula": "SUM(insurance WHERE insurance_type = 'um')",
+      "label": "UM"
+    },
+    "total_uim": {
+      "formula": "SUM(insurance WHERE insurance_type = 'uim')",
+      "label": "UIM"
+    },
+    "total_um_uim": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('um', 'uim'))",
+      "label": "TOTAL UM/UIM"
+    },
+    "total_health_1": {
+      "formula": "SUM(insurance WHERE insurance_type = 'health_1')",
+      "label": "HEALTH #1"
+    },
+    "total_health_2": {
+      "formula": "SUM(insurance WHERE insurance_type = 'health_2')",
+      "label": "HEALTH #2"
+    },
+    "total_health": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('health_1', 'health_2'))",
+      "label": "TOTAL HEALTH INSURANCE LIEN"
+    },
+    "total_recovery": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('3rd_party_1', '3rd_party_2', 'um', 'uim'))",
+      "label": "TOTAL RECOVERY"
+    },
+    "total_liens": {
+      "formula": "SUM(insurance WHERE insurance_type IN ('pip_1', 'pip_2', 'health_1', 'health_2'))",
+      "label": "TOTAL LIENS"
+    }
+  }
+}

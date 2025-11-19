@@ -1,0 +1,87 @@
+{
+  "title": "Negotiation",
+  "description": "Settlement offers and negotiations tracking",
+  "type": "table",
+  "fields": [
+    {
+      "name": "carrier_name",
+      "label": "Insurance Carrier",
+      "type": "carrier_select",
+      "carrier_type": "auto",
+      "required": true,
+      "placeholder": "Select or enter carrier name",
+      "auto_fill_fields": []
+    },
+    {
+      "name": "offer_type",
+      "label": "Type",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "3rd_party", "label": "3rd Party" },
+        { "value": "um_uim", "label": "UM/UIM" },
+        { "value": "beasley", "label": "Beasley" },
+        { "value": "pip", "label": "PIP" },
+        { "value": "other", "label": "Other" }
+      ]
+    },
+    {
+      "name": "top_offer",
+      "label": "Top Offer",
+      "type": "currency",
+      "required": true,
+      "min": 0
+    },
+    {
+      "name": "settled",
+      "label": "Settled",
+      "type": "checkbox",
+      "default": false,
+      "help_text": "Check if this offer has been settled"
+    },
+    {
+      "name": "settled_date",
+      "label": "Settlement Date",
+      "type": "date",
+      "required": false,
+      "help_text": "Date when the offer was settled"
+    },
+    {
+      "name": "note",
+      "label": "Note",
+      "type": "textarea",
+      "required": false,
+      "rows": 2,
+      "placeholder": "Add negotiation notes..."
+    }
+  ],
+  "display": {
+    "show_add_button": true
+  },
+  "calculations": {
+    "total_3rd_party": {
+      "formula": "SUM(offers WHERE offer_type = '3rd_party')",
+      "label": "3RD PARTY"
+    },
+    "total_um": {
+      "formula": "SUM(offers WHERE offer_type = 'um_uim')",
+      "label": "UM"
+    },
+    "total_uim": {
+      "formula": "SUM(offers WHERE offer_type = 'um_uim')",
+      "label": "UIM"
+    },
+    "total_beasley": {
+      "formula": "SUM(offers WHERE offer_type = 'beasley')",
+      "label": "BEASLEY"
+    },
+    "total_other": {
+      "formula": "SUM(offers WHERE offer_type = 'other')",
+      "label": "OTHER"
+    },
+    "total_settlement": {
+      "formula": "SUM(all offers)",
+      "label": "TOTAL SETTLEMENT"
+    }
+  }
+}

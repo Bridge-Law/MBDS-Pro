@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(taskkill:*)",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"SELECT LEFT(data, 1000) as data_preview FROM drafts WHERE case_id = 2 ORDER BY created_at DESC LIMIT 1;\")",
+      "Bash(\"c:\\xampp\\php\\php.exe\" \"c:\\xampp\\htdocs\\MBDS - Calculator\\debug_count.php\")",
+      "Bash(\"c:\\xampp\\php\\php.exe\" \"c:\\xampp\\htdocs\\MBDS - Calculator\\debug_insurance.php\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"DELETE FROM drafts WHERE case_id = 2;\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"SELECT id, case_id, draft_name, LENGTH(data) as size_bytes, ROUND(LENGTH(data)/1024/1024, 2) as size_mb, created_at FROM drafts ORDER BY LENGTH(data) DESC LIMIT 20;\")",
+      "Bash(\"c:\\xampp\\php\\php.exe\" \"c:\\xampp\\htdocs\\MBDS - Calculator\\check_all_large.php\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\":*)",
+      "Bash(\"c:\\xampp\\php\\php.exe\" -r \"require ''includes/config.php''; require ''includes/db.php''; $row = dbQueryOne(''SELECT data FROM drafts WHERE case_id = 1 ORDER BY id DESC LIMIT 1''); echo json_encode(json_decode($row[''data''], true), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);\")",
+      "Bash(check_case1_draft.json)",
+      "Bash(\"c:\\xampp\\php\\php.exe\" \"c:\\xampp\\htdocs\\MBDS - Calculator\\debug_insurance_load.php\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"DESCRIBE medical_providers;\")",
+      "Bash(net stop Apache2.4)",
+      "Bash(net start:*)",
+      "Bash(.apache_start.bat)",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"UPDATE users SET role = ''manager'' WHERE username IN (''Jimi'', ''Sunny'');\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"DESCRIBE users;\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"SELECT id, username, full_name, IFNULL(role, ''NULL'') as role, LENGTH(role) as role_length FROM users WHERE id IN (3, 6);\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"SELECT DISTINCT provider_type FROM medical_providers ORDER BY provider_type;\")",
+      "Bash(\"c:\\xampp\\mysql\\bin\\mysql.exe\" -u root mbds_calculator -e \"SELECT DISTINCT carrier_type FROM insurance_carriers ORDER BY carrier_type;\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
